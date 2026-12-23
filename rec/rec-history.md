@@ -224,6 +224,21 @@ permalink: /rec/rec-history/
   </div>
 </article>
 
+<article class="history-year row">
+  <h2>2026</h2>
+  <div class="row__body">
+    <div>
+      <h3>Speakers</h3>
+      <p>John Bengson, Pamela Hieronymi, Sarah Paul, Gideon Rosen, Conner Schultz (YEP), Declan Smithies.</p>
+      <p><a href="{{ '/rec/rec-26/' | relative_url }}">Schedule, papers and photos</a></p>
+    </div>
+    <div>
+      <h3>Commentators</h3>
+      <p>Selim Berker, Rachel Fraser, Sarah McGrath, Kurt Sylvan.</p>
+    </div>
+  </div>
+</article>
+
 </div>
 
 </div>
