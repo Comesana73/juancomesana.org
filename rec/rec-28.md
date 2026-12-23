@@ -35,7 +35,7 @@ permalink: /rec/rec-28/
 
 ## Registration
 
-There is no registration fee for the conference, but please let us know if you plan to attend by sending an email to [rutgersepistemologyconference@gmail.com](mailto:rutgersepistemologyconference@gmail.com). There will be a conference dinner on Friday and a lunch on Saturday and we hope that everyone participates in the meals. Prices and a payment link will be posted here. Everyone signed up for conference meals by April 15, 2028 will be listed as a participant on this page.
+There is no registration fee for the conference, but please let us know if you plan to attend by sending an email to [rutgersepistemologyconference@gmail.com](mailto:rutgersepistemologyconference@gmail.com). There will be a conference dinner on Friday and a lunch on Saturday and we hope that everyone participates in the meals. Participation in the meals will cost $100 total for faculty and postdocs and $70 total for graduate and undergraduate students. You can pay by e-check, if you have a US bank account, or by credit card, using [this link](https://quikpayasp.com/rutgers/commerce_manager/payer.do?orderType=Philosophy_EpistemologyConf). If you do have a US bank account, we ask that you use the e-check option to help us with the associated fees. The site will ask for your email address and send you a security code. Everyone signed up for conference meals by April 15, 2028 will be listed as a participant on this page.
 
 ## Where to stay
 
