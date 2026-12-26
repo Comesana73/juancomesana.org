@@ -51,7 +51,8 @@
   .tabs .count { font-family: var(--mono); font-size: 0.8rem; color: var(--faint); margin-left: 4px; font-variant-caps: normal; }
 
   .grid { display: grid; grid-template-columns: 340px 1fr; gap: 22px; align-items: start; }
-  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .grid > * { min-width: 0; }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
   .card h2 { font-family: var(--serif); font-variant-caps: all-small-caps; letter-spacing: 0.08em; font-size: 1.05rem; font-weight: 600; color: var(--muted); margin: 0 0 10px; }
   .hint { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; }
@@ -179,20 +180,33 @@
     return (Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/0$/, "")).replace("-", "−");
   };
 
+  // one number: 23, 33.5, 33,5 or 1/2
+  function parseNum(t) {
+    const m = t.replace(",", ".").match(/^(-?\d*\.?\d+|-?\d+\.)(?:\/(\d+))?$/);
+    return m ? parseFloat(m[1]) / (m[2] ? +m[2] : 1) : NaN;
+  }
+  // one guess, with or without a name before it
   function parseLine(t) {
     t = t.trim(); if (!t) return null;
-    const m = t.match(/^(.*?)[\s:=,]*(-?\d+(?:[.,]\d+)?)\s*$/);
-    if (!m) return { name: t, v: NaN };
-    return { name: m[1].replace(/[:=,]\s*$/, "").trim(), v: parseFloat(m[2].replace(",", ".")) };
+    const m = t.match(/^(.*?)[\s:=,]*(-?\d+(?:[.,]\d+)?(?:\/\d+)?)$/);
+    const v = m ? parseNum(m[2]) : NaN;
+    if (!Number.isFinite(v)) return { name: t, v: NaN };
+    return { name: m[1].replace(/[:=,]\s*$/, "").trim(), v };
   }
+  // any number of guesses: bare numbers, or names with numbers, on one line or several
   function parseBulk(text) {
     const out = [];
-    for (const line of text.split(/\n/)) {
-      if (/[A-Za-zÀ-ÿ]/.test(line)) { const p = parseLine(line); if (p) out.push(p); }
-      else for (const tok of line.split(/[\s,;]+/)) if (tok) out.push({ name: "", v: parseFloat(tok) });
+    for (const line of text.replace(/\s*\/\s*/g, "/").split(/\n/)) {
+      if (/[A-Za-zÀ-ÿ]/.test(line)) {
+        // "Ana 23, Bob 41": a new guess starts at the name that follows a number
+        const parts = line.replace(/((?:^|[\s,;:=])-?\d+(?:[.,]\d+)?(?:\/\d+)?)[\s,;]+(?=[A-Za-zÀ-ÿ])/g, "$1\n").split("\n");
+        for (const s of parts) { const p = parseLine(s); if (p) out.push(p); }
+      } else for (const tok of line.split(/[\s,;]+/)) if (tok) { const v = parseNum(tok); out.push({ name: Number.isFinite(v) ? "" : tok, v }); }
     }
     return out;
   }
+  // the single box: "33,5" is one guess with a decimal comma; "23, 41" is two
+  const parseOne = t => { const v = parseNum(t.trim()); return Number.isFinite(v) ? [{ name: "", v }] : parseBulk(t); };
 
   const round = () => S.rounds[S.cur];
   const valid = g => Number.isFinite(g.v) && g.v >= S.lo && g.v <= S.hi;
@@ -325,6 +339,16 @@
     $("lev").onclick = () => { S.levels = !S.levels; save(); render(); };
   }
 
+  // Everyone making the same guess is an equilibrium only at these guesses. A multiplier below 1 pulls
+  // the target toward 0, and one above 1 pushes it away from 0, up to the ends of the range.
+  function equilibrium() {
+    const { lo, hi } = S, M = parseMult(S.mult).v;
+    if (M === 1) return "everyone makes the same guess, whatever it is";
+    const at = M < 1 ? [Math.min(hi, Math.max(lo, 0))]
+      : [...new Set([lo < 0 ? lo : null, lo <= 0 && hi >= 0 ? 0 : null, hi > 0 ? hi : null].filter(x => x !== null))];
+    return at.map(x => `everyone guesses ${fmt(x)}`).join(", or ");
+  }
+
   function renderCompare(R) {
     const rows = S.rounds.map((r, i) => [i, analyze(r)]).filter(([, a]) => a);
     if (!rows.length) { R.innerHTML = `<div class="card curtain"><div class="t">No guesses yet.</div></div>`; return; }
@@ -343,7 +367,7 @@
       <table class="cmp"><thead><tr><th>Round</th><th>Guesses</th><th>Average</th><th>Target</th><th>Winning guess</th><th>Guesses of ${fmt(S.lo)}</th></tr></thead><tbody>
       ${rows.map(([i, a]) => `<tr><td>Round ${i + 1}</td><td>${a.n}</td><td>${fmt(a.avg)}</td><td>${fmt(a.tgt)}</td><td>${[...new Set(a.winners.map(g => fmt(g.v)))].join(", ")}</td><td>${a.ok.filter(g => g.v === S.lo).length}</td></tr>`).join("")}
       </tbody></table>
-      <p class="hint">Equilibrium: everyone guesses ${fmt(S.lo)}.</p></div>`;
+      <p class="hint">Equilibrium: ${equilibrium()}.</p></div>`;
   }
 
   function render() { renderHeader(); renderTabs(); renderList(); renderResults(); }
@@ -354,7 +378,7 @@
     for (const g of arr) round().guesses.push(g);
     save(); render();
   }
-  $("add").onclick = () => { const p = parseLine($("one").value); if (p) addGuesses([p]); $("one").value = ""; $("one").focus(); };
+  $("add").onclick = () => { const p = parseOne($("one").value); if (p.length) addGuesses(p); $("one").value = ""; $("one").focus(); };
   $("one").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("add").click(); } });
   $("addBulk").onclick = () => { addGuesses(parseBulk($("bulk").value)); $("bulk").value = ""; };
   $("undo").onclick = () => { if (S.cur >= 0 && round().guesses.length) { round().guesses.pop(); save(); render(); } };
