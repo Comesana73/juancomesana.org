@@ -115,7 +115,7 @@
   @media (max-width: 979px) {
     .app { display: flex; flex-direction: column; }
     .panel { display: contents; }
-    #buildCard { order: 1; } .stage { order: 2; } #displayCard { order: 3; } .help { order: 4; }
+    #buildCard { order: 1; } .stage { order: 2; } #modeCard { order: 3; } #displayCard { order: 3; } .help { order: 4; }
   }
   @media (min-width: 980px) {
     .app { grid-template-columns: 350px minmax(0, 1fr); gap: 20px; padding: 16px 20px 28px; }
@@ -377,7 +377,7 @@
   @media print { .tabs { display: none !important; } }
 
   /* ================= Translation tab ================= */
-  #translateApp { --tsize-tr: 20px; }
+  :root { --tsize-tr: 20px; }
   #translateApp .seen, #translateApp .tally { font-size: 0.82rem; color: var(--muted); }
   #translateApp .tally:empty { display: none; }
   #translateApp .tr-body { padding: 16px; display: flex; flex-direction: column; gap: 18px; }
@@ -573,7 +573,8 @@
   .whypop .x { position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; border: 0; background: transparent;
     color: var(--muted); font-size: 1.2rem; line-height: 1; cursor: pointer; border-radius: var(--radius); pointer-events: auto; }
   .whypop .x:hover { background: var(--surface-2); color: var(--ink); }
-  .practicecap .whyhint { color: var(--ink); }
+  .ll-checkrow .score { font-size: 0.92rem; margin-left: 6px; }
+  .ll-checkrow .whyhint { font-size: 0.88rem; color: var(--ink); }
   @media print { .whypop { display: none !important; } }
 
   /* ================= site style, Nov 2026: the palette and type of juancomesana.org ================= */
@@ -647,6 +648,17 @@
   }
   /* sentences and passages to translate read like the textbook */
   #translateApp .prompt { font-family: var(--serif); }
+
+  /* ================= Present, Dec 2026: captions, status, questions and buttons grow with the tables ================= */
+  html.presenting .stage :is(.verdict, .verdict-text, .badge, .stepcap, .practicecap, .hintbar, .score, #what) { font-size: 1.375rem; }
+  html.presenting .stage :is(.stepper, .checkbar, .actions) .btn, html.presenting .stage .stepper .count { font-size: 1.375rem; }
+  html.presenting .stage .foot { font-size: 1.25rem; }
+  html.presenting #tableApp .verdictbar :is(.vlbl, .note, .fb, .seg button) { font-size: 1.375rem; }
+  html.presenting #tableApp .verdictbar .vlbl { font-size: 1.6rem; }
+  html.presenting #tableApp .whypop { font-size: 1.25rem; width: min(520px, calc(100% - 16px)); }
+  html.presenting #tableApp .tt :is(thead tr:first-child th, td.num) { font-size: 1.25rem; }
+  html.presenting #translateApp :is(#tr-practice, #tr-view) { zoom: 1.5; }
+  html.presenting #translateApp :is(#tr-practice, #tr-view) .btn { font-size: 0.92rem; }   /* zoomed 1.5 */
 </style>
 <!-- Analytics: GoatCounter (no cookies, no personal data collected), as on the rest of the site -->
 <script data-goatcounter="https://juancomesana.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -709,6 +721,14 @@
 
 <div class="app">
   <aside class="panel" aria-label="Input and options">
+    <section class="card" id="modeCard" aria-labelledby="modeLbl">
+      <h2 id="modeLbl">Mode</h2>
+      <div class="seg full" role="group" aria-labelledby="modeLbl" id="modeSeg">
+        <button type="button" data-v="practice">Practice</button><button type="button" data-v="step">Step through</button><button type="button" data-v="answers">Show answers</button>
+      </div>
+      <label class="check" id="lettersOpt" hidden><input type="checkbox" id="f-letters"> Fill in the reference columns too</label>
+    </section>
+
     <section class="card" id="buildCard" aria-labelledby="inHead">
       <h2 id="inHead">Build</h2>
       <div class="seg full" role="group" aria-label="What to build" id="kindSeg">
@@ -772,13 +792,6 @@
           <button type="button" data-v="under">Under connectives</button><button type="button" data-v="cols">Subformula columns</button>
         </div>
       </div>
-      <div class="opt">
-        <span id="modeLbl">Mode</span>
-        <div class="seg full" role="group" aria-labelledby="modeLbl" id="modeSeg">
-          <button type="button" data-v="practice">Practice</button><button type="button" data-v="step">Step through</button><button type="button" data-v="answers">Show answers</button>
-        </div>
-      </div>
-      <label class="check" id="lettersOpt" hidden><input type="checkbox" id="f-letters"> Fill in the reference columns too</label>
       <label class="check" id="stochOpt" hidden><input type="checkbox" id="f-stoch"> Stochastic truth table (a probability for each row)</label>
     </section>
 
@@ -1316,7 +1329,7 @@ window.initTable = () => {
 
   // ================= State =================
   const EXAMPLES = {
-    formula: ["(A ∨ B) ∧ (¬A → (C ↔ D))", "A ∨ ¬A", "A ∧ ¬A", "¬(A ∧ B) ↔ (¬A ∨ ¬B)", "(A → B) ↔ (¬B → ¬A)", "A ↑ B"],
+    formula: ["(A ∨ B) ∧ ¬A", "(A ∨ B) ∧ (¬A → (C ↔ D))", "A ∨ ¬A", "A ∧ ¬A", "¬(A ∧ B) ↔ (¬A ∨ ¬B)", "(A → B) ↔ (¬B → ¬A)", "A ↑ B"],
     argument: [
       { label: "C, C → A ∴ A", p: ["C", "C → A"], c: "A" },
       { label: "A, C → A ∴ C", p: ["A", "C → A"], c: "C" },
@@ -1928,19 +1941,20 @@ window.initTable = () => {
         ? "Tap a cell to switch it between T, F and blank."
         : "Click a cell or type T / F. Arrow keys move; Backspace clears.";
       pc.append(help);
-      if (score) {
-        const sp = document.createElement("span");
-        sp.className = "score" + (score.done ? " ok" : "");
-        sp.textContent = score.done ? "Correct: every cell, and the verdict." : score.cellsDone ? `All ${score.total} cells right. ${pickVerdict ? "The verdict is not quite right." : "Now choose the verdict below."}` : score.filled === 0 ? "No cells filled in yet." : `Not quite: ${score.right} of ${score.filled} filled cells right${score.filled < score.total ? `, ${score.total - score.filled} still blank` : ""}.`;
-        pc.append(sp);
-        if (score.filled > score.right) {
-          const h = document.createElement("span"); h.className = "whyhint";
-          h.textContent = window.matchMedia && matchMedia("(pointer: coarse)").matches ? "Tap a red cell to see why." : "Click a red cell to see why.";
-          pc.append(h);
-        }
-      }
     } else pc.hidden = true;
     drawVerdictBar(score);
+    // the result sits beside Check, where the student has just clicked
+    if (state.mode === "practice" && score) {
+      const pc = $("checkrow"), sp = document.createElement("span");
+      sp.className = "score" + (score.done ? " ok" : "");
+      sp.textContent = score.done ? "Correct: every cell, and the verdict." : score.cellsDone ? `All ${score.total} cells right. ${pickVerdict ? "The verdict is not quite right." : "Now choose the verdict."}` : score.filled === 0 ? "No cells filled in yet." : `Not quite: ${score.right} of ${score.filled} filled cells right${score.filled < score.total ? `, ${score.total - score.filled} still blank` : ""}.`;
+      pc.append(sp);
+      if (score.filled > score.right) {
+        const h = document.createElement("span"); h.className = "whyhint";
+        h.textContent = window.matchMedia && matchMedia("(pointer: coarse)").matches ? "Tap a red cell to see why." : "Click a red cell to see why.";
+        pc.append(h);
+      }
+    }
 
     const hiding = (state.mode === "practice" && !(score && score.done)) || (state.mode === "step" && !allShown);
     $("foot").textContent = state.layout === "under"

@@ -347,7 +347,7 @@
   @media (max-width: 640px) { #tableApp .erow { grid-template-columns: 1fr auto; } #tableApp .erow label { grid-column: 1 / -1; } }
 
   /* ================= Bayes tab ================= */
-  #bayesApp { --tsize-by: 18px; }
+  :root { --tsize-by: 18px; }
   #bayesApp .by-body { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
   #bayesApp .story { font-size: var(--tsize-by); line-height: 1.55; max-width: 64ch; text-wrap: pretty; }
   #bayesApp .story mark { background: transparent; color: inherit; border-radius: 3px; padding: 0 2px; }
@@ -549,7 +549,7 @@
   #tableApp .tt tfoot input.sumin { width: 5.2em; padding: 0.15em 0.3em; font-size: 1em; text-align: center; }
   #tableApp .tt tfoot .qm { margin-left: 0.25em; }
   /* ================= Problems tab ================= */
-  #problemsApp { --tsize-pr: 18px; }
+  :root { --tsize-pr: 18px; }
   #problemsApp .pr-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
   #problemsApp .pr-statement { font-size: var(--tsize-pr); line-height: 1.55; max-width: 70ch; text-wrap: pretty; }
   #problemsApp .pr-statement .q { font-weight: 600; }
@@ -772,6 +772,15 @@
   :root { --divider: #26221f; --on-strong: #26221f; --on-soft: #26221f; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --divider: #ede6de; --on-strong: #1a1714; --on-soft: #ede6de; --handle: #231f1b; } }
   :root[data-theme="dark"] { --divider: #ede6de; --on-strong: #1a1714; --on-soft: #ede6de; --handle: #231f1b; }
+
+  /* ================= Present, Dec 2026: captions, status, questions and buttons grow with the tables ================= */
+  html.presenting .stage :is(.verdict, .verdict-text, .badge, .stepcap, .practicecap, .hintbar, .score, #what) { font-size: 1.375rem; }
+  html.presenting .stage :is(.stepper, .checkbar, .actions) .btn, html.presenting .stage .stepper .count { font-size: 1.375rem; }
+  html.presenting .stage .foot { font-size: 1.25rem; }
+  html.presenting #tableApp :is(#st-check, #st-clear) { font-size: 1.375rem; }
+  html.presenting #bayesApp #by-practice .checkbar .btn { font-size: 1.05rem; }   /* zoomed 1.35 */
+  html.presenting #problemsApp .pr-body .btn { font-size: 1.06rem; }              /* zoomed 1.3 */
+  html.presenting #eikApp :is(.foot, .t, .seg .lbl, .seg button, #postToggle span) { font-size: 1.25rem; }
 </style>
 <!-- Analytics: GoatCounter (no cookies, no personal data collected), as on the rest of the site -->
 <script data-goatcounter="https://juancomesana.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

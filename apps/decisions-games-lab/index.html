@@ -592,6 +592,14 @@
   #gmApp .ed .pairin input[data-k="a"], #gmApp .ed input.name.rp, #gmApp .ed .corner .r, #gmApp .legend .r,
   #gmApp .mx th.rowh, #gmApp .mx sup.st.r, #gmApp .mx th.rowh sup.st, #gmApp .mx .gp .pa { color: var(--rowp); }
   #gmApp .mx button.stratbtn.r:hover { border-color: var(--rowp); }
+
+  /* ================= Present, Dec 2026: captions, status, questions and buttons grow with the tables ================= */
+  html.presenting .stage :is(.verdict, .verdict-text, .badge, .stepcap, .practicecap, .hintbar, .score, #what) { font-size: 1.375rem; }
+  html.presenting .stage :is(.stepper, .checkbar, .actions) .btn, html.presenting .stage .stepper .count { font-size: 1.375rem; }
+  html.presenting .stage .foot { font-size: 1.25rem; }
+  html.presenting .work .tabs button .tl { font-size: 1.375rem; }
+  html.presenting .work .tabs button .ts { font-size: 1.125rem; }
+  html.presenting .work :is(.btn, .note, select) { font-size: 1.375rem; }
 </style>
 <!-- Analytics: GoatCounter (no cookies, no personal data collected), as on the rest of the site -->
 <script data-goatcounter="https://juancomesana.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -1180,7 +1188,7 @@ window.initDec = () => {
       let v = "", cls = "ts";
       if (state.problem) {
         if (availability(t)) { v = UNAVAIL(t); cls += " off"; }
-        else if (state.mode === "practice" && !state.solved[t]) { v = "Not solved yet"; cls += " off"; }
+        else if ((state.mode === "practice" && !state.solved[t]) || (state.mode === "step" && state.step[t] < stepsFor(t).length)) { v = "Not solved yet"; cls += " off"; }
         else { v = verdictText(t); if (state.mode === "practice") cls += " solved"; }
       }
       b.innerHTML = `<span class="tl">${esc(LABEL(t))}</span>${v ? `<span class="${cls}" title="${esc(v)}">${esc(v)}</span>` : ""}`;
@@ -1563,7 +1571,7 @@ window.initDec = () => {
     if (!state.problem || availability(state.tab)) return;
     const N = stepsFor(state.tab).length;
     state.step[state.tab] = Math.max(0, Math.min(N, s));
-    renderWork();
+    renderSummary(); renderWork();
   };
   $("stFirst").onclick = () => go(0);
   $("stPrev").onclick = () => go(state.step[state.tab] - 1);
@@ -2182,7 +2190,7 @@ window.initGames = () => {
       let v = "", cls = "ts";
       if (state.problem) {
         if (availability(t)) { v = UNAVAIL(t); cls += " off"; }
-        else if (state.mode === "practice" && !state.solved[t]) { v = "Not solved yet"; cls += " off"; }
+        else if ((state.mode === "practice" && !state.solved[t]) || (state.mode === "step" && state.step[t] < stepsFor(t).length)) { v = "Not solved yet"; cls += " off"; }
         else { v = verdictText(t); if (state.mode === "practice") cls += " solved"; }
       }
       b.innerHTML = `<span class="tl">${esc(LABEL(t))}</span>${v ? `<span class="${cls}" title="${esc(v)}">${esc(v)}</span>` : ""}`;
@@ -2710,7 +2718,7 @@ window.initGames = () => {
     if (!state.problem || availability(state.tab)) return;
     const N = stepsFor(state.tab).length;
     state.step[state.tab] = Math.max(0, Math.min(N, s));
-    renderWork();
+    renderSummary(); renderWork();
   };
   $("stFirst").onclick = () => go(0);
   $("stPrev").onclick = () => go(state.step[state.tab] - 1);
