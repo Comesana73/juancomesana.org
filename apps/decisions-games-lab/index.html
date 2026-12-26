@@ -975,7 +975,7 @@ window.initDec = () => {
     const probOK = (v, key, where) => {
       const p = parseQ(v);
       if (!p || p.q.cmp(ZERO) < 0 || p.q.cmp(ONE) > 0) {
-        bad.add(key); errs.push(`<b>${where}:</b> “${esc(v.trim() || "blank")}” isn’t a probability between 0 and 1.`); return null;
+        bad.add(key); errs.push(`<b>${esc(where)}:</b> “${esc(v.trim() || "blank")}” isn’t a probability between 0 and 1.`); return null;
       }
       return { q: p.q, text: v.trim() };
     };
@@ -1083,7 +1083,7 @@ window.initDec = () => {
     return {
       "i-strong": `${a} strongly dominates ${b}`, "i-weak": `${a} weakly dominates ${b}`,
       "j-strong": `${b} strongly dominates ${a}`, "j-weak": `${b} weakly dominates ${a}`,
-      equiv: `${a} and ${b} are equivalent`, intrans: `${a} and ${b} are intransitive`
+      equiv: `${a} and ${b} are equivalent`, intrans: `${a} and ${b} are crossing`
     }[p.rel];
   }
   function pairWhy(p) {
@@ -1292,7 +1292,7 @@ window.initDec = () => {
     ["j-strong", `${O(p.j)} strongly dominates ${O(p.i)}`],
     ["j-weak", `${O(p.j)} weakly dominates ${O(p.i)}`],
     ["equiv", "Equivalent"],
-    ["intrans", "Intransitive"]
+    ["intrans", "Crossing"]
   ];
   function workDominance(k, N) {
     const res = state.results, pb = state.problem, w = state.work.dominance, practice = state.mode === "practice";
